@@ -1,0 +1,36 @@
+{
+  "name": "nightly-temporal-task-ticker",
+  "version": "1.0.0",
+  "description": "A type-safe CLI tool to define and track temporal tasks, categorizing them as 'Echoing' (overdue), 'Imminent', or 'Stable'.",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node src/index.ts",
+    "test": "jest"
+  },
+  "keywords": [
+    "cli",
+    "typescript",
+    "temporal",
+    "tasks",
+    "utility"
+  ],
+  "author": "ApocalypsAI Integrator",
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.0.0",
+    "dayjs": "^1.11.10",
+    "fs-extra": "^11.2.0",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/jest": "^29.5.12",
+    "@types/node": "^20.12.7",
+    "@types/uuid": "^9.0.8",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.5"
+  }
+}
