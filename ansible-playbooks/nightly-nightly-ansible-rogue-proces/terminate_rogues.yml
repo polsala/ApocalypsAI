@@ -1,0 +1,27 @@
+---
+- name: Terminate Rogue Processes in the Wasteland
+  hosts: wasteland_servers
+  gather_facts: yes
+  vars_files:
+    - vars/thresholds.yml
+  tasks:
+    - name: Gather running processes
+      ansible.builtin.shell: ps -eo pid,%cpu,%mem,comm --sort=-%cpu
+      register: process_list
+      changed_when: false
+
+    - name: Display process scan results
+      ansible.builtin.debug:
+        msg: "{{ process_list.stdout_lines }}"
+
+    - name: Identify rogue processes exceeding CPU threshold
+      ansible.builtin.shell: |
+        ps -eo pid,%cpu,comm --no-headers | awk -v max="{{ max_cpu_percent }}" '$2+0 > max {print $1, $3}'
+      register: high_cpu_procs
+      changed_when: false
+
+    - name: Report identified rogue processes
+      ansible.builtin.debug:
+        msg: "Found high CPU process: {{ item }}"
+      loop: "{{ high_cpu_procs.stdout_lines }}"
+      when: high_cpu_procs.stdout_lines | length > 0
