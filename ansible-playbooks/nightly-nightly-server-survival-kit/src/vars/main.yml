@@ -1,0 +1,30 @@
+---
+survival_packages:
+  - htop
+  - tmux
+  - git
+  - jq
+  - curl
+  - wget
+  - vim
+  - ufw
+
+survival_motd_message: |
+  _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+  |                                                                             |
+  |   Welcome, Survivor! This server is provisioned for the long haul.          |
+  |   May your resources be plentiful and your connections stable.              |
+  |                                                                             |
+  |   Current Time: {{ ansible_date_time.iso8601_micro }}                       |
+  |   System Uptime: {{ ansible_uptime_seconds | default(0) }} seconds          |
+  |                                                                             |
+  |   Remember: "In the wasteland, knowledge is power, and a working server is a fortress." |
+  |_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+survival_cleanup_paths:
+  - /var/log/*.gz
+  - /var/log/*.old
+  - /tmp/*
+  - /var/tmp/*
+
+survival_backup_script_path: /usr/local/bin/daily_backup.sh

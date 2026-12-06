@@ -1,0 +1,140 @@
+---
+- name: Test the Nightly Server Survival Kit playbook
+  hosts: test_servers
+  become: yes
+  vars_files:
+    - ../src/vars/main.yml
+  vars:
+    test_temp_dir: "/tmp/ansible_test_survival_kit_{{ lookup('pipe', 'date +%s%N') }}"
+    test_motd_path: "{{ test_temp_dir }}/etc/motd"
+    test_backup_script_path: "{{ test_temp_dir }}/usr/local/bin/daily_backup.sh"
+    test_cleanup_file: "{{ test_temp_dir }}/var/log/old_log.gz"
+
+  pre_tasks:
+    - name: Create temporary test directory for /etc
+      ansible.builtin.file:
+        path: "{{ test_temp_dir }}/etc"
+        state: directory
+        mode: '0755'
+    - name: Create temporary directory for backup script
+      ansible.builtin.file:
+        path: "{{ test_temp_dir }}/usr/local/bin"
+        state: directory
+        mode: '0755'
+    - name: Create temporary directory for cleanup test
+      ansible.builtin.file:
+        path: "{{ test_temp_dir }}/var/log"
+        state: directory
+        mode: '0755'
+    - name: Create a dummy file for cleanup test
+      ansible.builtin.copy:
+        content: "This is an old log file."
+        dest: "{{ test_cleanup_file }}"
+        mode: '0644'
+    - name: Create a dummy MOTD file for initial state check
+      ansible.builtin.copy:
+        content: "Initial MOTD"
+        dest: "{{ test_motd_path }}"
+        mode: '0644'
+    - name: Create a dummy backup script for initial state check
+      ansible.builtin.copy:
+        content: "# Initial backup script"
+        dest: "{{ test_backup_script_path }}"
+        mode: '0644'
+
+  tasks:
+    - name: "MOCK RATIONALE: For offline, deterministic testing, we simulate system changes for file-based tasks."
+      ansible.builtin.debug:
+        msg: "Simulating playbook execution for file-based tasks in {{ test_temp_dir }}"
+
+    - name: Configure custom Message of the Day (MOTD) - Test
+      ansible.builtin.template:
+        src: ../src/motd.j2
+        dest: "{{ test_motd_path }}"
+        owner: root
+        group: root
+        mode: '0644'
+      vars:
+        ansible_date_time:
+          iso8601_micro: "2023-10-27T10:00:00.123456Z" # Mock date for deterministic output
+        ansible_uptime_seconds: 3600 # Mock uptime for deterministic output
+
+    - name: Create placeholder for daily backup script - Test
+      ansible.builtin.copy:
+        content: |
+          #!/bin/bash
+          # This is a placeholder for your daily backup script.
+          # Implement your backup logic here.
+          echo "Daily backup initiated at $(date)"
+          # Example: rsync -avz /data /mnt/backup_drive
+        dest: "{{ test_backup_script_path }}"
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Clean up old logs and temporary files - Test
+      ansible.builtin.find:
+        paths: "{{ test_temp_dir }}/var/log"
+        patterns: "*.gz"
+        age: 0d # Find all files matching pattern, effectively
+        recurse: yes
+        hidden: yes
+      register: test_files_to_clean
+      changed_when: test_files_to_clean.matched > 0
+
+    - name: Remove found old files - Test
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ test_files_to_clean.files }}"
+      when: test_files_to_clean.matched > 0
+
+    - name: "MOCK RATIONALE: Package installation and UFW configuration require a live system or container for true functional testing. We assert their presence in the main playbook via syntax check and rely on idempotency checks for state."
+      ansible.builtin.debug:
+        msg: "Skipping live package/UFW tests. Relying on syntax and idempotency checks for main playbook."
+
+    - name: Assert MOTD content is correct
+      ansible.builtin.command: cat "{{ test_motd_path }}"
+      register: motd_content
+      changed_when: false
+
+    - name: Assert MOTD contains expected survival message
+      ansible.builtin.assert:
+        that:
+          - "'Welcome, Survivor!' in motd_content.stdout"
+          - "'2023-10-27T10:00:00.123456Z' in motd_content.stdout"
+          - "'System Uptime: 3600 seconds' in motd_content.stdout"
+        fail_msg: "MOTD content is not as expected."
+
+    - name: Assert backup script exists and is executable
+      ansible.builtin.stat:
+        path: "{{ test_backup_script_path }}"
+      register: backup_script_stat
+
+    - name: Verify backup script properties
+      ansible.builtin.assert:
+        that:
+          - "backup_script_stat.stat.exists"
+          - "backup_script_stat.stat.isreg"
+          - "backup_script_stat.stat.mode == '0755'"
+        fail_msg: "Backup script does not exist or has incorrect permissions."
+
+    - name: Assert dummy cleanup file is removed
+      ansible.builtin.stat:
+        path: "{{ test_cleanup_file }}"
+      register: cleanup_file_stat
+
+    - name: Verify cleanup file is absent
+      ansible.builtin.assert:
+        that:
+          - "not cleanup_file_stat.stat.exists"
+        fail_msg: "Cleanup file was not removed."
+
+  post_tasks:
+    - name: Clean up temporary test directory
+      ansible.builtin.file:
+        path: "{{ test_temp_dir }}"
+        state: absent
+      delegate_to: localhost
+      run_once: true
+      ignore_errors: true

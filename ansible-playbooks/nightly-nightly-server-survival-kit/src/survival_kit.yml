@@ -1,0 +1,68 @@
+---
+- name: Ensure server is apocalypse-ready with essential survival kit
+  hosts: survival_servers
+  become: yes
+  vars_files:
+    - vars/main.yml
+
+  tasks:
+    - name: Install essential survival packages
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: yes
+      loop: "{{ survival_packages }}"
+      when: ansible_os_family == 'Debian' # Only for Debian-based systems
+
+    - name: Ensure UFW (Uncomplicated Firewall) is installed and enabled
+      ansible.builtin.ufw:
+        state: enabled
+        default_deny: incoming
+        default_allow: outgoing
+      when: ansible_os_family == 'Debian'
+
+    - name: Allow SSH (port 22) through UFW
+      ansible.builtin.ufw:
+        rule: allow
+        port: '22'
+        proto: tcp
+      when: ansible_os_family == 'Debian'
+
+    - name: Configure custom Message of the Day (MOTD)
+      ansible.builtin.template:
+        src: motd.j2
+        dest: /etc/motd
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Create placeholder for daily backup script
+      ansible.builtin.copy:
+        content: |
+          #!/bin/bash
+          # This is a placeholder for your daily backup script.
+          # Implement your backup logic here.
+          echo "Daily backup initiated at $(date)"
+          # Example: rsync -avz /data /mnt/backup_drive
+        dest: "{{ survival_backup_script_path }}"
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Clean up old logs and temporary files
+      ansible.builtin.find:
+        paths: "{{ item | dirname }}"
+        patterns: "{{ item | basename }}"
+        age: 7d # Files older than 7 days
+        recurse: yes
+        hidden: yes
+      loop: "{{ survival_cleanup_paths }}"
+      register: files_to_clean
+      changed_when: files_to_clean.matched > 0
+
+    - name: Remove found old files
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: absent
+      loop: "{{ files_to_clean.files }}"
+      when: files_to_clean.matched > 0
