@@ -1,0 +1,17 @@
+- name: Simulated APT upgrade notifier
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Simulate apt-get upgrade output
+      command: echo "Inst example-package [installed]"
+      register: upgrade_sim
+      changed_when: false
+
+    - name: Write upgrade report to /tmp/upgrade_report.txt
+      copy:
+        dest: /tmp/upgrade_report.txt
+        content: "{{ upgrade_sim.stdout }}"
+
+    - name: Show where the report was written
+      debug:
+        msg: "Upgrade report written to /tmp/upgrade_report.txt"
