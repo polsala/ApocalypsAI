@@ -1,0 +1,19 @@
+{
+  "listen_addr": ":8080",
+  "downstream_endpoints": [
+    {
+      "name": "Temporal Nexus Alpha",
+      "url": "http://localhost:9001/receive",
+      "max_retries": 3,
+      "initial_backoff_ms": 100,
+      "timeout_ms": 500
+    },
+    {
+      "name": "Void Gate Beta",
+      "url": "http://localhost:9002/receive",
+      "max_retries": 2,
+      "initial_backoff_ms": 200,
+      "timeout_ms": 1000
+    }
+  ]
+}
