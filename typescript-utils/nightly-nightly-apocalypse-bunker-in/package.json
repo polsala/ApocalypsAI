@@ -1,0 +1,14 @@
+{
+  "name": "nightly-apocalypse-bunker-inventory-manager",
+  "version": "1.0.0",
+  "description": "Type-safe bunker inventory manager",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "test": "node --test dist/tests/index.test.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}
