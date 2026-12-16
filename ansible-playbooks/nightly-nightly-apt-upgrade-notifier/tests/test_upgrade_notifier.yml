@@ -1,0 +1,26 @@
+- name: Test the apt upgrade notifier playbook
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Execute the upgrade notifier playbook
+      import_playbook: ../src/upgrade_notifier.yml
+
+    - name: Verify the report file exists
+      stat:
+        path: /tmp/upgrade_report.txt
+      register: report_stat
+
+    - name: Assert the report file was created
+      assert:
+        that:
+          - report_stat.stat.exists
+
+    - name: Read the report content
+      slurp:
+        src: /tmp/upgrade_report.txt
+      register: report_content
+
+    - name: Ensure the report contains the simulated "Inst" line
+      assert:
+        that:
+          - "'Inst' in (report_content.content | b64decode)"
