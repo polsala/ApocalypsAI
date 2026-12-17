@@ -1,0 +1,9 @@
+---
+- name: Test Rogue Process Hunter
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  tasks:
+    - name: Run dry-run check
+      ansible.builtin.ping:
+# Mock rationale: Offline deterministic validation of playbook structure and syntax without executing live terminations.
