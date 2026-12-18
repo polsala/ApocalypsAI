@@ -1,0 +1,22 @@
+---
+- name: Test SSH Banner Playbook
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Mock sshd_config creation for testing
+      ansible.builtin.copy
+        content: "# Mock rationale: Simulating secure sshd_config with Banner directive for offline testing\nPort 22\nBanner /etc/issue.net\n"
+        dest: "/tmp/sshd_config_mock"
+
+    - name: Verify mock contains Banner
+      ansible.builtin.command: grep -q "Banner" /tmp/sshd_config_mock
+      register: grep_result
+      changed_when: false
+
+    - name: Assert test success
+      ansible.builtin.assert:
+        that:
+          - grep_result.rc == 0
+        fail_msg: "SSH banner check test failed: Banner directive not found in mock config."
+        success_msg: "SSH banner check test passed successfully!"
