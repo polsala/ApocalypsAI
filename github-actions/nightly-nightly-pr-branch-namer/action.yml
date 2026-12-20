@@ -1,0 +1,27 @@
+name: 'Apocalyptic PR Branch Namer'
+description: 'Generates whimsical post-apocalyptic branch names for workflows and PRs'
+inputs:
+  prefix:
+    description: 'The thematic prefix (e.g. survival, wasteland, bunker)'
+    required: false
+    default: 'wasteland'
+outputs:
+  branch_name:
+    description: 'The generated branch name'
+    value: ${{ steps.generate.outputs.branch_name }}
+runs:
+  using: 'composite'
+  steps:
+    - name: Generate Name
+      id: generate
+      shell: bash
+      run: |
+        ADJECTIVES=("rusty" "radioactive" "bleak" "cobalt" "feral" "phantom" "solar" "dusty")
+        NOUNS=("bunker" "scavenger" "nomad" "cipher" "beacon" "wasteland" "relic" "whisper")
+        RAND_ADJ=${ADJECTIVES[$RANDOM % ${#ADJECTIVES[@]}]}
+        RAND_NOUN=${NOUNS[$RANDOM % ${#NOUNS[@]}]}
+        RAND_NUM=$((RANDOM % 900 + 100))
+        PREFIX="${{ inputs.prefix }}"
+        BRANCH_NAME="${PREFIX}/${RAND_ADJ}-${RAND_NOUN}-${RAND_NUM}"
+        echo "branch_name=$BRANCH_NAME" >> $GITHUB_OUTPUT
+        echo "Generated branch name: $BRANCH_NAME"
