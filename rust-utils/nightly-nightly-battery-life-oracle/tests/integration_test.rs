@@ -1,0 +1,1 @@
+use battery_life_oracle::compute_hours;\n\n#[test]\nfn test_compute_normal() {\n    let hrs = compute_hours(5000.0, 250.0);\n    assert!((hrs - 20.0).abs() < 1e-6);\n}\n\n#[test]\nfn test_compute_zero_consumption() {\n    let hrs = compute_hours(1000.0, 0.0);\n    assert!(hrs.is_infinite());\n}\n
