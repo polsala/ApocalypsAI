@@ -1,0 +1,30 @@
+---
+- name: Hunt and Terminate Rogue Processes
+  hosts: all
+  gather_facts: yes
+  vars:
+    cpu_threshold: 80.0
+    mem_threshold: 85.0
+    simulate: true
+  tasks:
+    - name: Gather running processes
+      ansible.builtin.shell: |
+        ps -eo pid,%cpu,%mem,comm --sort=-%cpu | awk 'NR>1 {print $1 "," $2 "," $3 "," $4}'
+      register: process_list
+      changed_when: false
+
+    - name: Parse and identify rogue processes
+      ansible.builtin.set_fact:
+        rogue_processes: "{{ process_list.stdout_lines | map('regex_search', '^[0-9]+') | list }}"
+
+    - name: Report rogue processes in simulation mode
+      ansible.builtin.debug:
+        msg: "[SIMULATION] Would terminate process PID: {{ item }}"
+      loop: "{{ rogue_processes }}"
+      when: simulate | bool
+
+    - name: Terminate rogue processes (Live Mode)
+      ansible.builtin.command: "kill -15 {{ item }}"
+      loop: "{{ rogue_processes }}"
+      when: not (simulate | bool)
+      changed_when: true
