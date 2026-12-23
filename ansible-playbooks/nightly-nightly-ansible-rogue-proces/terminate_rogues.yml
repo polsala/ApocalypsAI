@@ -1,0 +1,34 @@
+---
+- name: Terminate Rogue Processes in the Wasteland
+  hosts: wasteland_nodes
+  gather_facts: yes
+  vars:
+    cpu_threshold: 90.0
+    memory_threshold: 85.0
+    dry_run: true
+  tasks:
+    - name: Gather running processes
+      ansible.builtin.shell: ps -eo pid,%cpu,%mem,comm --sort=-%cpu
+      register: ps_output
+      changed_when: false
+
+    - name: Display process scan header
+      ansible.builtin.debug:
+        msg: "Scanning wasteland nodes for rogue processes (Dry Run: {{ dry_run }})"
+
+    - name: Parse high CPU processes
+      ansible.builtin.shell: |
+        awk 'NR>1 && ($2+0 > {{ cpu_threshold }}) {print $1}' <<< "{{ ps_output.stdout }}"
+      register: rogue_pids
+      changed_when: false
+
+    - name: Terminate rogue processes if not in dry run
+      ansible.builtin.shell: kill -9 {{ item }}
+      loop: "{{ rogue_pids.stdout_lines }}"
+      when: not dry_run and rogue_pids.stdout_lines | length > 0
+      notify: Log Termination
+
+  handlers:
+    - name: Log Termination
+      ansible.builtin.debug:
+        msg: "Terminated rogue PIDs successfully."
