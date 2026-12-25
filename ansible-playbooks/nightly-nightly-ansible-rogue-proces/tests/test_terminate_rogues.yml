@@ -1,0 +1,10 @@
+---
+- name: Test Rogue Process Terminator Playbook
+  hosts: localhost
+  connection: local
+  tasks:
+    # Mock rationale: Test playbook runs check mode locally to ensure syntax and structure validity without killing live system processes.
+    - name: Run playbook in dry-run check mode
+      ansible.builtin.include_tasks: ../terminate_rogues.yml
+      vars:
+        simulate: true
