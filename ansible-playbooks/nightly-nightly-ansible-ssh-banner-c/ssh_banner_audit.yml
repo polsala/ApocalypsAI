@@ -1,0 +1,29 @@
+---
+- name: Audit SSH Banners and Configuration
+  hosts: all
+  gather_facts: false
+  vars:
+    required_banner_path: "/etc/issue.net"
+  tasks:
+    - name: Check if sshd_config exists
+      ansible.builtin.stat:
+        path: "/etc/ssh/sshd_config"
+      register: sshd_config_stat
+
+    - name: Read sshd_config content
+      ansible.builtin.slurp:
+        src: "/etc/ssh/sshd_config"
+      register: sshd_config_content
+      when: sshd_config_stat.stat.exists
+
+    - name: Verify Banner directive in configuration
+      ansible.builtin.set_fact:
+        banner_configured: "{{ sshd_config_content['content'] | b64decode | regex_search('^\s*Banner\s+.*', multiline=True) }}"
+      when: sshd_config_stat.stat.exists
+
+    - name: Generate Audit Report
+      ansible.builtin.template:
+        src: "templates/banner_report.j2"
+        dest: "/tmp/ssh_banner_audit_report.txt"
+      delegate_to: localhost
+      run_once: true
