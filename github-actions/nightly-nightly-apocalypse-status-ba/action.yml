@@ -1,0 +1,15 @@
+name: 'Apocalypse Status Badge Generator'
+description: 'Generates a whimsical SVG badge for apocalyptic readiness'
+author: 'ApocalypsAI'
+inputs:
+  threat-level:
+    description: 'Current wasteland threat level'
+    required: false
+    default: 'Moderate'
+  output-path:
+    description: 'File path to save the SVG'
+    required: false
+    default: 'apocalypse-status.svg'
+runs:
+  using: 'node16'
+  main: 'src/index.js'
