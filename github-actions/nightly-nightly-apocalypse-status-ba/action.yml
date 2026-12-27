@@ -1,0 +1,20 @@
+name: 'Apocalypse Status Badge'
+description: 'Generates a survival status badge for the wasteland.'
+inputs:
+  vault-name:
+    description: 'Name of the shelter/vault'
+    required: false
+    default: 'Default-Vault'
+  radiation-level:
+    description: 'Current radiation status (low, medium, critical)'
+    required: false
+    default: 'low'
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Badge Generator
+      shell: bash
+      run: |
+        python3 ${{ github.action_path }}/src/generate_badge.py \
+          --vault "${{ inputs.vault-name }}" \
+          --radiation "${{ inputs.radiation-level }}"
