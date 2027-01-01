@@ -1,0 +1,14 @@
+name: 'Action Drift Sentry'
+description: 'Detects workflow security drift and unpinned action references.'
+author: 'ApocalypsAI Integrator'
+inputs:
+  strict-mode:
+    description: 'Fail on any unpinned or suspicious action reference'
+    required: false
+    default: 'false'
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Sentry Script
+      shell: bash
+      run: python3 ${{ github.action_path }}/src/sentry.py --strict '${{ inputs.strict-mode }}'
