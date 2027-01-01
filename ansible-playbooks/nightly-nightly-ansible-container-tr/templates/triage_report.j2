@@ -1,0 +1,14 @@
+{
+  "timestamp": "{{ ansible_date_time.iso8601 | default('unknown') }}",
+  "host": "{{ inventory_hostname }}",
+  "containers": [
+    {% for container in active_containers %}
+    {
+      "id": "{{ container.id }}",
+      "name": "{{ container.name }}",
+      "status": "{{ container.status }}",
+      "restart_count": {{ container.restart_count }}
+    }{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
