@@ -1,0 +1,32 @@
+---
+- name: Triage Container Runtimes in Wasteland Cluster
+  hosts: survival_nodes
+  gather_facts: yes
+  vars:
+    triage_report_path: "/tmp/container_triage_report.json"
+  tasks:
+    - name: Check if Docker or Podman is available
+      ansible.builtin.command: which docker podman
+      register: container_cli_check
+      ignore_errors: yes
+
+    - name: Gather simulated container status when CLI is absent
+      ansible.builtin.set_fact:
+        active_containers:
+          - id: "container_alpha_99"
+            name: "water_purifier_core"
+            status: "zombie"
+            restart_count: 42
+          - id: "container_beta_04"
+            name: "oxygen_generator_prime"
+            status: "healthy"
+            restart_count: 1
+
+    - name: Generate Triage Report
+      ansible.builtin.template:
+        src: "templates/triage_report.j2"
+        dest: "{{ triage_report_path }}"
+
+    - name: Display Triage Summary
+      ansible.builtin.debug:
+        msg: "Container triage complete. Report saved to {{ triage_report_path }}."

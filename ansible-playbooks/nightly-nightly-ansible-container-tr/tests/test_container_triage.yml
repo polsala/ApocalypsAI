@@ -1,0 +1,20 @@
+---
+- name: Test Container Triage Playbook
+  hosts: localhost
+  gather_facts: yes
+  tasks:
+    # Mock rationale: Ensure environment can run the playbook dry-run / check mode without requiring root or live container daemon
+    - name: Run container triage playbook in check mode or local execution
+      ansible.builtin.include_playbook: ../container_triage.yml
+
+    - name: Verify report file was created
+      ansible.builtin.stat:
+        path: "/tmp/container_triage_report.json"
+      register: report_stat
+
+    - name: Assert report exists
+      ansible.builtin.assert:
+        that:
+          - report_stat.stat.exists
+        fail_msg: "Container triage report was not successfully generated!"
+        success_msg: "Container triage test passed successfully."
