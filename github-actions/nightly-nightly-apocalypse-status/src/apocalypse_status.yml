@@ -1,0 +1,25 @@
+name: Apocalypse Status Check
+
+on:
+  workflow_call:
+    outputs:
+      survival_score:
+        description: "The computed survival score"
+        value: ${{ jobs.calculate.outputs.score }}
+
+jobs:
+  calculate:
+    runs-on: ubuntu-latest
+    outputs:
+      score: ${{ steps.score.outputs.score }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Calculate Resilience
+        id: score
+        run: |
+          echo "Computing chaos resilience index..."
+          RANDOM_SCORE=$(( (RANDOM % 40) + 60 ))
+          echo "score=$RANDOM_SCORE" >> $GITHUB_OUTPUT
+          echo "Apocalypse Survival Probability: $RANDOM_SCORE%"
