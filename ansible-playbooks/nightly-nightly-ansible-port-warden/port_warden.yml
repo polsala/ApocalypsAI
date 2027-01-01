@@ -1,0 +1,31 @@
+---
+- name: Run Port Warden Audit
+  hosts: wasteland_nodes
+  gather_facts: yes
+  vars_files:
+    - vars/whitelist.yml
+  tasks:
+    - name: Simulate gathering active listening ports
+      # Mock rationale: Using command to query mock ports safely for offline tests
+      ansible.builtin.shell: echo "22
+80
+9999"
+      register: active_ports_raw
+      changed_when: false
+
+    - name: Parse active ports into list
+      ansible.builtin.set_fact:
+        active_ports: "{{ active_ports_raw.stdout_lines | map('int') | list }}"
+
+    - name: Identify rogue ports not in whitelist
+      ansible.builtin.set_fact:
+        rogue_ports: "{{ active_ports | difference(allowed_ports) }}"
+
+    - name: Generate audit report
+      ansible.builtin.template:
+        src: templates/port_report.j2
+        dest: "/tmp/port_audit_report.txt"
+
+    - name: Display audit summary
+      ansible.builtin.debug:
+        msg: "Port audit completed. Rogue ports: {{ rogue_ports }}"
