@@ -1,0 +1,1 @@
+variable "region" {\n  description = "AWS region where the bucket will be created"\n  type        = string\n  default     = "us-east-1"\n}\n\nvariable "bucket_name" {\n  description = "Optional explicit bucket name. If omitted, a random name is generated."\n  type        = string\n  default     = null\n}\n
