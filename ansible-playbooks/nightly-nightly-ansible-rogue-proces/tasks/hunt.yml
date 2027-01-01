@@ -1,0 +1,9 @@
+---
+- name: Gather running processes
+  shell: ps -eo pid,%cpu,%mem,comm --sort=-%cpu
+  register: ps_output
+  changed_when: false
+
+- name: Display top resource hogs
+  debug:
+    msg: "{{ ps_output.stdout_lines }}"

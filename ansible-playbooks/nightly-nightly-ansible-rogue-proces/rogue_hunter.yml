@@ -1,0 +1,9 @@
+---
+- name: Hunt Rogue Processes
+  hosts: wasteland_nodes
+  gather_facts: yes
+  vars_files:
+    - vars/thresholds.yml
+  tasks:
+    - name: Include hunting tasks
+      include_tasks: tasks/hunt.yml
