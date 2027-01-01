@@ -1,0 +1,14 @@
+=== APOCALYPSAI PORT WARDEN AUDIT REPORT ===
+Host: {{ inventory_hostname }}
+Timestamp: {{ ansible_date_time.iso8601 }}
+
+Status: {% if rogue_ports is defined and rogue_ports | length > 0 %}WARNING - ROGUE PORTS DETECTED{% else %}SECURE - ALL PORTS WHITELISTED{% endif %}
+
+Allowed Ports: {{ allowed_ports | join(', ') }}
+{% if rogue_ports is defined and rogue_ports | length > 0 %}
+Rogue Ports Found:
+{% for port in rogue_ports %}
+  - Port {{ port }}
+{% endfor %}
+{% endif %}
+===========================================

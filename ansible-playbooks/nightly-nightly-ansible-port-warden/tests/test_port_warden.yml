@@ -1,0 +1,19 @@
+---
+- name: Test Port Warden Playbook
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Run main playbook
+      ansible.builtin.include_playbook: ../port_warden.yml
+
+    - name: Verify report file was created
+      ansible.builtin.stat:
+        path: /tmp/port_audit_report.txt
+      register: report_stat
+
+    - name: Assert report exists
+      ansible.builtin.assert:
+        that:
+          - report_stat.stat.exists
+          - report_stat.stat.size > 0
+        fail_msg: "Port Warden failed to generate audit report."
