@@ -1,0 +1,9 @@
+=== APOCALYPSAI SSH BANNER AUDIT REPORT ===
+Generated: {{ ansible_date_time.iso8601 | default('Unknown') }}
+
+{% for host in ansible_play_hosts %}
+Host: {{ host }}
+  - SSHD Config Present: {{ hostvars[host]['sshd_config_stat']['stat']['exists'] | default(false) }}
+  - Banner Configured: {{ hostvars[host]['banner_configured'] | default('NOT FOUND') }}
+----------------------------------------
+{% endfor %>
