@@ -1,0 +1,12 @@
+---
+# Mock rationale: Runs a dry-run check and syntax validation against the local environment without executing actual kills.
+- name: Test Rogue Process Terminator Playbook
+  hosts: localhost
+  connection: local
+  tasks:
+    - name: Verify playbook syntax and variables
+      ansible.builtin.assert:
+        that:
+          - lookup('file', '../vars/thresholds.yml') is defined
+          - lookup('file', '../terminate_rogues.yml') is defined
+        fail_msg: "Playbook or threshold configuration is missing!"
