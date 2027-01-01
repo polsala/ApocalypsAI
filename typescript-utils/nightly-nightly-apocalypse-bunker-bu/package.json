@@ -1,0 +1,19 @@
+{
+  "name": "nightly-apocalypse-bunker-budget",
+  "version": "1.0.0",
+  "description": "Type-safe post-apocalyptic resource allocation calculator",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "ts-node src/index.ts",
+    "test": "jest"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.5.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.0.0"
+  }
+}
