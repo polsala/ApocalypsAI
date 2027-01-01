@@ -1,0 +1,18 @@
+---
+- name: Test Rogue Process Terminator
+  hosts: localhost
+  connection: local
+  gather_facts: no
+  tasks:
+    # Mock rationale: Verify playbook syntax and dry-run capability without affecting host system processes
+    - name: Run playbook in dry-run mode
+      ansible.builtin.command: ansible-playbook -i inventory.ini terminate_rogues.yml -e "dry_run=true"
+      register: test_run
+      changed_when: false
+
+    - name: Assert test success
+      ansible.builtin.assert:
+        that:
+          - test_run.rc == 0
+        fail_msg: "Playbook execution failed validation!"
+        success_msg: "Playbook validated successfully in wasteland test mode."
