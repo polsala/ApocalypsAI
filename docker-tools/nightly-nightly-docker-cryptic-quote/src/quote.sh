@@ -1,0 +1,1 @@
+#!/bin/sh\n\nquotes=\"\nThe shadows whisper louder than the wind.\nA cactus sings when the moon is jealous.\nDreams are the breadcrumbs of tomorrow.\nSilence wears a hat made of yesterday.\n\"\n\n# Print a random line\nprintf \"%s\n\" \"$quotes\" | shuf -n 1
